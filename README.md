@@ -4,25 +4,35 @@ A checkers game written in Python using Kivy.
 
 ![image.png](https://github.com/mateuszwwwrobel/CheckersGame/raw/main/img/screen.png)
 
+## Rules
+
+Polish checkers on an 8x8 board:
+
+* White moves first.
+* Men move one square diagonally forward and capture both forward and backward.
+* Kings move and capture along a whole diagonal.
+* Capturing is mandatory, and you must choose the sequence which takes the most pieces.
+* A man becomes a king only if its move ends on the last row.
+* A player who cannot move loses. 25 moves per side of kings only, without a capture, is a draw.
+
+To make a multiple capture, click each landing square in turn.
+
 ## Getting Started
 
-Clone a repository and run a main.py file by typing in your command line: 
-- pip 3 install requirements.txt 
-- python3 main.py 
+On Debian/Ubuntu you may first need: `sudo apt install python3-venv`
 
-### Dependencies
+```
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python3 main.py
+```
 
-See requirements.txt file. 
+## Tests
 
-### Installing
-
-Clone a repository and run a main.py file by typing in your command line: 
-- pip 3 install requirements.txt 
-- python3 main.py 
-
-### Executing program
-
-- python3 main.py (in your command line)
+```
+python3 -m unittest -v
+```
 
 ## Authors
 
@@ -30,7 +40,8 @@ Wrobel Mateusz
 
 ## Version History
 
-* 0.9 - current version. 
+* 1.0 - Polish rules, rewritten rules engine, tests.
+* 0.9
 
 ## License
 
