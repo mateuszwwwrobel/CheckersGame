@@ -187,7 +187,22 @@ class Board:
         """
         if move not in self.legal_moves():
             raise ValueError(f'Illegal move: {move}')
+        self._apply(move)
 
+    def copy(self):
+        board = Board(self.bottom_color, pieces=self.pieces, turn=self.turn)
+        board.quiet_king_moves = self.quiet_king_moves
+        return board
+
+    def after(self, move):
+        """
+        Copy of the board with the move made. The move is trusted to be legal.
+        """
+        board = self.copy()
+        board._apply(move)
+        return board
+
+    def _apply(self, move):
         piece = self.pieces.pop(move.start)
         for square in move.captured:
             del self.pieces[square]
@@ -210,8 +225,11 @@ class Board:
             return opponent(self.turn)
         return None
 
+    def draw_limit_reached(self):
+        return self.quiet_king_moves >= DRAW_LIMIT
+
     def is_draw(self):
-        return self.quiet_king_moves >= DRAW_LIMIT and self.winner() is None
+        return self.draw_limit_reached() and self.winner() is None
 
     def is_over(self):
         return self.winner() is not None or self.is_draw()
