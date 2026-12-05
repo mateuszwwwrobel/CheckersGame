@@ -1,10 +1,19 @@
+# Orange frame around a piece which has to capture.
+<SquareButton>:
+    canvas.after:
+        Color:
+            rgba: (.969, .573, .063, 1 if self.highlighted else 0)
+        Line:
+            width: 2.5
+            rectangle: (self.x + 3, self.y + 3, self.width - 6, self.height - 6)
+
 <CheckersLayout>
 
     BoxLayout:
         orientation: 'vertical'
         size: root.width, root.height
         padding: 15
-        spacing: 15
+        spacing: 8
 
         Label:
             id: welcome_label
@@ -12,18 +21,18 @@
             text: 'WELCOME TO THE GAME OF CHECKERS!'
             bold: True
             color: (.231, .353, .553, 1)
-            size_hint: (1, 0.1)
+            size_hint: (1, 0.06)
 
         Label:
             text: "Choose your color:"
             bold: True
             font_size: 22
             color: (.231, .353, .553, 1)
-            size_hint: (1, 0.05)
+            size_hint: (1, 0.03)
 
         BoxLayout:
             orientation: 'horizontal'
-            size_hint: (1, 0.1)
+            size_hint: (1, 0.07)
 
             BoxLayout:
                 orientation: 'vertical'
@@ -41,6 +50,14 @@
                     group: 'color_choice'
                     color: (.969, .573, .063, 1)
                     active: False
+
+            Spinner:
+                id: opponent_spinner
+                text: 'Two players'
+                values: ['Two players', 'Computer: easy', 'Computer: medium', 'Computer: hard']
+                font_size: 18
+                size_hint: (1, .6)
+                pos_hint: {'center_y': .5}
 
             BoxLayout:
                 orientation: 'vertical'
@@ -60,7 +77,7 @@
 
         BoxLayout:
             orientation: 'horizontal'
-            size_hint: (1, 0.1)
+            size_hint: (1, 0.07)
             padding: 5
 
             Button:
@@ -72,6 +89,17 @@
                 background_normal: 'img/white_blank.png'
                 background_down: 'img/clicked.png'
                 on_release: root.new_game(black_color_checkbox, white_color_checkbox)
+
+            Button:
+                id: undo_button
+                text: 'Undo Move'
+                disabled: True
+                font_size: 22
+                bold: True
+                color: (.231, .353, .553, 1)
+                background_normal: 'img/white_blank.png'
+                background_down: 'img/clicked.png'
+                on_release: root.undo()
 
             Button:
                 id: quit_button
@@ -89,13 +117,20 @@
             text: 'Choose a color and start a new game'
             bold: True
             color: (.231, .353, .553, 1)
-            size_hint: (1, 0.05)
+            size_hint: (1, 0.03)
 
-        GridLayout:
-            id: buttons_widget
-            cols: 8
-            rows: 8
-            spacing: 1
+        AnchorLayout:
+            id: board_area
+
+            GridLayout:
+                id: buttons_widget
+                cols: 8
+                rows: 8
+                spacing: 1
+                size_hint: (None, None)
+                # The board stays square whatever the shape of the window.
+                width: min(board_area.width, board_area.height)
+                height: self.width
 
         Label:
             id: footer_label
@@ -103,4 +138,4 @@
             text: 'Checkers Game - Wrobel Mateusz'
             bold: True
             color: (.231, .353, .553, 1)
-            size_hint: (1, 0.08)
+            size_hint: (1, 0.03)

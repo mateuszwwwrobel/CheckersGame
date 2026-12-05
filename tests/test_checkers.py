@@ -1,6 +1,7 @@
 import random
 import unittest
 
+from ai import LEVELS, choose_move
 from checkers import DRAW_LIMIT, Board, King, Move, Pawn, is_dark
 from constants import BLACK, WHITE
 from game import Game
@@ -139,11 +140,106 @@ class GameTest(unittest.TestCase):
         game.click((5, 2))
         self.assertIsNone(game.selected)
 
+    def test_pieces_which_have_to_capture_are_reported(self):
+        position = board({(5, 2): w(), (4, 3): b(), (7, 6): King(WHITE), (5, 4): b(),
+                          (7, 0): w()})
+        game = Game(board=position)
+        forced = game.forced_pieces()
+        self.assertEqual(forced, {move.start for move in position.legal_moves()})
+        self.assertNotIn((7, 0), forced)
+        chosen = min(forced)
+        game.click(chosen)
+        self.assertEqual(game.forced_pieces(), forced - {chosen})
+
+    def test_nothing_is_reported_without_a_capture_or_during_one(self):
+        self.assertEqual(Game(WHITE).forced_pieces(), set())
+        game = Game(board=board({(5, 2): w(), (4, 3): b(), (2, 5): b()}))
+        self.assertEqual(game.forced_pieces(), {(5, 2)})
+        game.click((5, 2))
+        game.click((3, 4))
+        self.assertEqual(game.forced_pieces(), set())
+
     def test_clicking_never_changes_a_king_into_a_man(self):
         game = Game(board=board({(7, 0): King(WHITE), (7, 4): w(), (0, 1): b()}))
         game.click((7, 0))
         game.click((7, 4))
         self.assertIsInstance(game.pieces()[(7, 0)], King)
+
+
+class UndoTest(unittest.TestCase):
+    def test_undo_restores_the_position_and_the_turn(self):
+        game = Game(WHITE)
+        start = str(game.board)
+        self.assertFalse(game.can_undo)
+        game.click((5, 0))
+        game.click((4, 1))
+        self.assertTrue(game.undo())
+        self.assertEqual((str(game.board), game.board.turn), (start, WHITE))
+        self.assertFalse(game.undo())
+
+    def test_undo_brings_back_captured_pieces(self):
+        game = Game(board=board({(5, 2): w(), (4, 3): b()}))
+        game.click((5, 2))
+        game.click((3, 4))
+        self.assertTrue(game.board.is_over())
+        game.undo()
+        self.assertEqual(set(game.board.pieces), {(5, 2), (4, 3)})
+        self.assertFalse(game.board.is_over())
+
+    def test_against_computer_both_moves_are_taken_back(self):
+        game = Game(WHITE, computer_color=BLACK)
+        start = str(game.board)
+        game.click((5, 0))
+        game.click((4, 1))
+        self.assertTrue(game.computer_to_move)
+        self.assertFalse(game.click((2, 1)))
+        self.assertIsNone(game.selected)
+        move = game.board.legal_moves()[0]
+        game.advance(move.start)
+        game.advance(move.end)
+        game.undo()
+        self.assertEqual((str(game.board), game.board.turn), (start, WHITE))
+
+    def test_computer_opening_move_cannot_be_taken_back(self):
+        game = Game(BLACK, computer_color=WHITE)
+        move = game.board.legal_moves()[0]
+        game.advance(move.start)
+        game.advance(move.end)
+        self.assertFalse(game.can_undo)
+
+
+class ComputerTest(unittest.TestCase):
+    def test_chooses_a_legal_move_and_leaves_the_board_alone(self):
+        for level in LEVELS:
+            start = Board(WHITE)
+            before = str(start)
+            self.assertIn(choose_move(start, level, random.Random(0)), start.legal_moves())
+            self.assertEqual(str(start), before)
+
+    def test_does_not_give_away_a_man(self):
+        # Moving to (4, 3) would let black capture at once.
+        position = board({(5, 2): w(), (3, 4): b(), (0, 7): b()})
+        for seed in range(10):
+            self.assertEqual(choose_move(position, 'easy', random.Random(seed)).end, (4, 1))
+
+    def test_takes_the_winning_capture(self):
+        position = board({(5, 2): w(), (4, 3): b()})
+        for level in LEVELS:
+            self.assertEqual(choose_move(position, level).end, (3, 4))
+
+    def test_beats_a_random_player(self):
+        rng = random.Random(3)
+        for number in range(10):
+            computer = (WHITE, BLACK)[number % 2]
+            current = Board(WHITE)
+            for _ in range(400):
+                if current.is_over():
+                    break
+                if current.turn == computer:
+                    current.make_move(choose_move(current, 'medium', rng))
+                else:
+                    current.make_move(rng.choice(current.legal_moves()))
+            self.assertEqual(current.winner(), computer, number)
 
 
 class RandomGamesTest(unittest.TestCase):

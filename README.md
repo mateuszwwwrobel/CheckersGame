@@ -17,6 +17,12 @@ Polish checkers on an 8x8 board:
 
 To make a multiple capture, click each landing square in turn.
 
+## Features
+
+* Two players, or a game against the computer on one of three levels.
+* When a capture is mandatory, the pieces which can make it are framed in orange.
+* Undo. Against the computer it takes back your last move together with its reply.
+
 ## Getting Started
 
 On Debian/Ubuntu you may first need: `sudo apt install python3-venv`
@@ -40,6 +46,7 @@ Wrobel Mateusz
 
 ## Version History
 
+* 1.1 - Computer opponent, undo, square board.
 * 1.0 - Polish rules, rewritten rules engine, tests.
 * 0.9
 
