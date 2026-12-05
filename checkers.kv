@@ -1,6 +1,3 @@
-
-
-
 <CheckersLayout>
 
     BoxLayout:
@@ -11,7 +8,7 @@
 
         Label:
             id: welcome_label
-            font_size: 40
+            font_size: 30
             text: 'WELCOME TO THE GAME OF CHECKERS!'
             bold: True
             color: (.231, .353, .553, 1)
@@ -85,6 +82,14 @@
                 background_normal: 'img/white_blank.png'
                 background_down: 'img/clicked.png'
                 on_press: app.stop()
+
+        Label:
+            id: status_label
+            font_size: 20
+            text: 'Choose a color and start a new game'
+            bold: True
+            color: (.231, .353, .553, 1)
+            size_hint: (1, 0.05)
 
         GridLayout:
             id: buttons_widget
